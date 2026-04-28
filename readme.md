@@ -15,7 +15,7 @@ This project automates weekly backup of Fortigate router configuration using Ans
 ## Usage
 
 ```bash
-ansible-playbook -i inventory.ini ansible-fortigate-playbook.yml
+ansible-playbook ansible-fortigate-playbook.yml
 Create action in cron: /etc/cron.d/fortigate-backup-cron
 0 18 * * 5 ansible-playbook /path/to/playbook.yml
 
