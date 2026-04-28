@@ -1,0 +1,32 @@
+---
+- name: Backup sys_config from Fortigate
+  hosts: localhost
+  gather_facts: no
+
+  vars:
+    remote_host: "CHANGE_ME"
+    remote_port: "CHANGE_ME"
+    remote_user: "CHANGE_ME"
+    remote_file: sys_config
+    local_dir: /etc/backup/fortigate/
+    date_suffix: "{{ lookup('pipe', 'date +%Y-%m-%d') }}"
+    local_file: "{{ local_dir }}{{ remote_file }}_{{ date_suffix }}"
+
+  tasks:
+    - name: Fetch sys_config from router via SCP
+      ansible.builtin.expect:
+        command: scp -P {{ remote_port }} {{ remote_user }}@{{ remote_host }}:{{ remote_file }} {{ local_dir }}
+        responses:
+          "password:": "{{ remote_password }}"
+      register: scp_result
+      no_log: true
+
+    - name: Fail if SCP did not succeed
+      ansible.builtin.fail:
+        msg: "SCP failed, backup not created."
+      when: scp_result.rc != 0
+
+    - name: Rename backup with date
+      ansible.builtin.command:
+        cmd: mv {{ local_dir }}{{ remote_file }} {{ local_file }}
+      when: scp_result.rc == 0
